@@ -1,5 +1,5 @@
-' Copyright (c) COMPANY-PLACEHOLDER. All rights reserved.
-' Licensed under the MIT license. See LICENSE file in the project root for full license information.
+' Copyright (c) Andrew Arnott. All rights reserved.
+' Licensed under the Ms-PL license. See LICENSE file in the project root for full license information.
 
 Imports System.Runtime.InteropServices
 

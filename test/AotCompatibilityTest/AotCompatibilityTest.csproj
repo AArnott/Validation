@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsTestProject>false</IsTestProject>
     <RuntimeIdentifier>$(DefaultRuntimeIdentifier)</RuntimeIdentifier>
@@ -16,4 +16,15 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Validation\Validation.csproj" />
   </ItemGroup>
+
+  <!-- The SDK's Publish target doesn't support multi-targeting, so publish each target framework separately.
+       Use a separate process per framework. net10 and net11 ILCompiler tasks share a task name and cannot be loaded in one MSBuild node (MSB4131). -->
+  <Target Name="PublishAllTargetFrameworks">
+    <ItemGroup>
+      <_PublishTargetFramework Include="$(TargetFrameworks)" />
+    </ItemGroup>
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c $(Configuration) --framework %(_PublishTargetFramework.Identity)"
+          WorkingDirectory="$(RepoRootPath)"
+          IgnoreStandardErrorWarningFormat="true" />
+  </Target>
 </Project>

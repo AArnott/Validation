@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.Build.Traversal">
   <ItemGroup>
     <ProjectReference Include="**\*.csproj" Publish="false" />
-    <!-- This project validates the shipping assembly by running the NativeAOT compiler, so CI must publish it. -->
-    <ProjectReference Update="AotCompatibilityTest\AotCompatibilityTest.csproj" Publish="true" />
   </ItemGroup>
+
+  <!-- This project validates the shipping assembly by running the NativeAOT compiler, so CI must publish it for each target framework. -->
+  <Target Name="PublishAotCompatibilityTest" AfterTargets="Publish">
+    <MSBuild Projects="AotCompatibilityTest\AotCompatibilityTest.csproj" Targets="PublishAllTargetFrameworks" />
+  </Target>
 
   <Target Name="GetNativeAOTTests" Returns="@(_NativeAOTTest)">
     <MSBuild Projects="@(ProjectReference)" Targets="GetNativeAOTTestVariants" BuildInParallel="true">
@@ -17,8 +20,12 @@
   </Target>
 
   <Target Name="PublishNativeAOTTests" AfterTargets="Publish" DependsOnTargets="GetNativeAOTTests">
-    <MSBuild Projects="@(_NativeAOTTest)" Targets="Publish"
-             Properties="NativeAOT=true;_IsPublishing=true"
-             BuildInParallel="true" />
+    <!-- net10 and net11 ship different ILCompiler.Build.Tasks assemblies that both register
+         ComputeManagedAssembliesToCompileToNative. A shared MSBuild node keeps the first one,
+         and the other framework then fails with MSB4131. Publish each framework in its own process.
+         Ignore linker messages that merely contain "error :" (macOS ld prints deprecation and debug-map notices that way) and rely on the exit code. -->
+    <Exec Command="dotnet publish &quot;%(_NativeAOTTest.Identity)&quot; -c $(Configuration) --framework %(_NativeAOTTest.TargetFramework) -p:NativeAOT=true -p:_IsPublishing=true"
+          WorkingDirectory="$(RepoRootPath)"
+          IgnoreStandardErrorWarningFormat="true" />
   </Target>
 </Project>
