@@ -24,6 +24,7 @@
       <_PublishTargetFramework Include="$(TargetFrameworks)" />
     </ItemGroup>
     <Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c $(Configuration) --framework %(_PublishTargetFramework.Identity)"
-          WorkingDirectory="$(RepoRootPath)" />
+          WorkingDirectory="$(RepoRootPath)"
+          IgnoreStandardErrorWarningFormat="true" />
   </Target>
 </Project>

@@ -22,8 +22,10 @@
   <Target Name="PublishNativeAOTTests" AfterTargets="Publish" DependsOnTargets="GetNativeAOTTests">
     <!-- net10 and net11 ship different ILCompiler.Build.Tasks assemblies that both register
          ComputeManagedAssembliesToCompileToNative. A shared MSBuild node keeps the first one,
-         and the other framework then fails with MSB4131. Publish each framework in its own process. -->
+         and the other framework then fails with MSB4131. Publish each framework in its own process.
+         Ignore linker messages that merely contain "error :" (macOS ld prints deprecation and debug-map notices that way) and rely on the exit code. -->
     <Exec Command="dotnet publish &quot;%(_NativeAOTTest.Identity)&quot; -c $(Configuration) --framework %(_NativeAOTTest.TargetFramework) -p:NativeAOT=true -p:_IsPublishing=true"
-          WorkingDirectory="$(RepoRootPath)" />
+          WorkingDirectory="$(RepoRootPath)"
+          IgnoreStandardErrorWarningFormat="true" />
   </Target>
 </Project>
